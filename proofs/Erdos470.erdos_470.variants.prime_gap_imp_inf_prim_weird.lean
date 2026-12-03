@@ -8,9 +8,9 @@ import FormalConjectures.ErdosProblems.«470»
 We use Theorem 1 of G. Melfi, *On the conditional infiniteness of primitive weird
 numbers*, J. Number Theory 147 (2015), 508–514. For primes p = X − a and q = X + b
 near X = 2^(k+2), the inequalities b + 3 < a and a(a + b) < X force the abundance
-of 2^k p q into a gap between possible divisor sums.
+of 2^k p q into a z11 between possible divisor sums.
 
-Taking X = 4L² with L a power of two, the prime-gap assumption supplies a prime
+Taking X = 4L² with L a power of two, the prime-z11 assumption supplies a prime
 just above X − L and one just above X. These satisfy Melfi's inequalities.
 -/
 
@@ -19,49 +19,49 @@ namespace OMAMelfiGap
 open Finset
 
 -- The divisors of 2^k sum to 2^(k+1) - 1.
-lemma sum_divisors_two_pow (k : ℕ) : ∑ d ∈ (2 ^ k).divisors, d + 1 = 2 ^ (k + 1) := by
+lemma z5 (k : ℕ) : ∑ d ∈ (2 ^ k).divisors, d + 1 = 2 ^ (k + 1) := by
   rw [Nat.sum_divisors_prime_pow Nat.prime_two]
   simpa using geom_sum_mul_add (1 : ℕ) (k + 1)
 
-lemma coprime_two_pow_of_prime {k r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : Nat.Coprime (2 ^ k) r :=
+lemma z4 {k r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : Nat.Coprime (2 ^ k) r :=
   Nat.Coprime.pow_left _ ((Nat.coprime_primes Nat.prime_two hr).mpr (Ne.symm hr2))
 
 -- sigma(2^k * r) for an odd prime r.
-lemma sum_divisors_two_pow_mul_prime (k r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2) :
+lemma z0 (k r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2) :
     ∑ d ∈ (2 ^ k * r).divisors, d + (r + 1) = 2 ^ (k + 1) * (r + 1) := by
-  rw [Nat.Coprime.sum_divisors_mul (coprime_two_pow_of_prime hr hr2), Nat.Prime.sum_divisors hr]
-  have h := sum_divisors_two_pow k
+  rw [Nat.Coprime.sum_divisors_mul (z4 hr hr2), Nat.Prime.sum_divisors hr]
+  have h := z5 k
   rw [← h]
   ring
 
 -- sigma(2^k * p * q) for distinct odd primes p, q.
-lemma sum_divisors_two_pow_mul_mul (k p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
+lemma z2 (k p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
     (hq2 : q ≠ 2) (hpq : p ≠ q) :
     ∑ d ∈ (2 ^ k * p * q).divisors, d + (p + 1) * (q + 1) = 2 ^ (k + 1) * ((p + 1) * (q + 1)) := by
   have hcop1 : Nat.Coprime (2 ^ k) (p * q) :=
-    Nat.Coprime.mul_right (coprime_two_pow_of_prime hp hp2) (coprime_two_pow_of_prime hq hq2)
+    Nat.Coprime.mul_right (z4 hp hp2) (z4 hq hq2)
   have hcop2 : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr hpq
   rw [mul_assoc, Nat.Coprime.sum_divisors_mul hcop1, Nat.Coprime.sum_divisors_mul hcop2,
     Nat.Prime.sum_divisors hp, Nat.Prime.sum_divisors hq]
-  have h := sum_divisors_two_pow k
+  have h := z5 k
   rw [← h]
   ring
 
 -- 2^k * r is not abundant when r is an odd prime with 2^(k+1) <= r + 1.
-lemma not_abundant_two_pow_mul_prime (k r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2)
+lemma z1 (k r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2)
     (hbig : 2 ^ (k + 1) ≤ r + 1) : ¬ (2 ^ k * r).Abundant := by
   rw [Nat.abundant_iff_sum_divisors, not_lt]
-  have h := sum_divisors_two_pow_mul_prime k r hr hr2
+  have h := z0 k r hr hr2
   have h2 : 2 * (2 ^ k * r) = 2 ^ (k + 1) * r := by ring
   rw [h2]
   nlinarith
 
 -- 2^j * p * q is not abundant when p, q are distinct odd primes, both at least 2^(j+2).
-lemma not_abundant_two_pow_mul_mul (j p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
+lemma z3 (j p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
     (hq2 : q ≠ 2) (hpq : p ≠ q) (hpbig : 2 ^ (j + 2) ≤ p) (hqbig : 2 ^ (j + 2) ≤ q) :
     ¬ (2 ^ j * p * q).Abundant := by
   rw [Nat.abundant_iff_sum_divisors, not_lt]
-  have h := sum_divisors_two_pow_mul_mul j p q hp hq hp2 hq2 hpq
+  have h := z2 j p q hp hq hp2 hq2 hpq
   set m := 2 ^ (j + 1) with hm
   have h2 : 2 * (2 ^ j * p * q) = m * (p * q) := by rw [hm]; ring
   have h4 : 2 ^ (j + 2) = 2 * m := by rw [hm]; ring
@@ -71,7 +71,7 @@ lemma not_abundant_two_pow_mul_mul (j p q : ℕ) (hp : p.Prime) (hq : q.Prime) (
   nlinarith [Nat.zero_le (u * v), Nat.zero_le (m * u), Nat.zero_le (m * v), Nat.zero_le m]
 
 -- A proper divisor of 2^k * p * q divides one of the three maximal proper divisors.
-lemma dvd_cases (k p q d : ℕ) (hk : 1 ≤ k) (hp : p.Prime) (hq : q.Prime)
+lemma z9 (k p q d : ℕ) (hk : 1 ≤ k) (hp : p.Prime) (hq : q.Prime)
     (hd : d ∈ (2 ^ k * p * q).properDivisors) :
     d ∣ 2 ^ (k - 1) * p * q ∨ d ∣ 2 ^ k * q ∨ d ∣ 2 ^ k * p := by
   rw [Nat.mem_properDivisors] at hd
@@ -94,7 +94,7 @@ lemma dvd_cases (k p q d : ℕ) (hk : 1 ≤ k) (hp : p.Prime) (hq : q.Prime)
     exact Or.inr (Or.inr (Nat.dvd_of_mul_dvd_mul_left hr.pos (by convert hrd using 1; ring)))
 
 -- Split off the multiples of a prime. Every remaining divisor already divides n.
-lemma split_prime {n r : ℕ} (hr : r.Prime) {t : Finset ℕ}
+lemma z8 {n r : ℕ} (hr : r.Prime) {t : Finset ℕ}
     (ht : t ⊆ (n * r).divisors) :
     ∃ s ⊆ n.divisors, ∃ b : ℕ, ∑ d ∈ t, d = ∑ d ∈ s, d + r * b := by
   obtain ⟨b, hb⟩ : r ∣ ∑ d ∈ t.filter (r ∣ ·), d :=
@@ -108,7 +108,7 @@ lemma split_prime {n r : ℕ} (hr : r.Prime) {t : Finset ℕ}
   · rw [← hb, add_comm, Finset.sum_filter_add_sum_filter_not]
 
 -- The abundance lies strictly between two consecutive blocks of divisor sums.
-lemma gap (M p q b c A0 B C : ℕ) (hpa : p + (b + 4 + 2 * c) = 2 * M) (hqb : q = 2 * M + b)
+lemma z11 (M p q b c A0 B C : ℕ) (hpa : p + (b + 4 + 2 * c) = 2 * M) (hqb : q = 2 * M + b)
     (hA0 : A0 + 1 ≤ M) (hsize : (b + 4 + 2 * c) * ((b + 4 + 2 * c) + b) < 2 * M)
     (heq : A0 + p * B + q * C = M * (2 * c + 1) + (b + 3 + 2 * c) * (b + 1)) : False := by
   have hpq : p ≤ q := by omega
@@ -125,7 +125,7 @@ lemma gap (M p q b c A0 B C : ℕ) (hpa : p + (b + 4 + 2 * c) = 2 * M) (hqb : q 
     nlinarith
 
 -- Melfi's criterion, with the offsets expressed without truncated subtraction.
-theorem melfi (k a b p q : ℕ) (hpa : p + a = 2 ^ (k + 2)) (hqb : q = 2 ^ (k + 2) + b)
+theorem z10 (k a b p q : ℕ) (hpa : p + a = 2 ^ (k + 2)) (hqb : q = 2 ^ (k + 2) + b)
     (hab : b + 3 < a) (hsize : a * (a + b) < 2 ^ (k + 2)) (hp : p.Prime) (hq : q.Prime) :
     Erdos470.PrimitiveWeird (2 ^ k * p * q) := by
   set M := 2 ^ (k + 1) with hM
@@ -146,7 +146,7 @@ theorem melfi (k a b p q : ℕ) (hpa : p + a = 2 ^ (k + 2)) (hqb : q = 2 ^ (k + 
   obtain ⟨i, hi⟩ := hp.odd_of_ne_two hp2
   obtain ⟨j, hj⟩ := hq.odd_of_ne_two hq2
   obtain ⟨c, rfl⟩ : ∃ c, a = b + 4 + 2 * c := ⟨(a - b - 4) / 2, by omega⟩
-  have hσ := sum_divisors_two_pow_mul_mul k p q hp hq hp2 hq2 hpq
+  have hσ := z2 k p q hp hq hp2 hq2 hpq
   rw [← hM] at hσ
   have h2n : 2 * (2 ^ k * p * q) = M * (p * q) := by rw [hM]; ring
   -- the key identity: (p + 1)(q + 1) + abundance = M (p + q + 1)
@@ -168,29 +168,29 @@ theorem melfi (k a b p q : ℕ) (hpa : p + a = 2 ^ (k + 2)) (hqb : q = 2 ^ (k + 
       nlinarith
     have htsub : (2 ^ k * p * q).properDivisors \ s ⊆ (2 ^ k * p * q).divisors :=
       (Finset.sdiff_subset).trans (Nat.properDivisors_subset_divisors)
-    obtain ⟨u, hu, C, hC⟩ := split_prime hq htsub
-    obtain ⟨v, hv, B, hB⟩ := split_prime hp hu
-    apply gap M p q b c (∑ d ∈ v, d) B C hpa hqb _ hsize
+    obtain ⟨u, hu, C, hC⟩ := z8 hq htsub
+    obtain ⟨v, hv, B, hB⟩ := z8 hp hu
+    apply z11 M p q b c (∑ d ∈ v, d) B C hpa hqb _ hsize
     · rw [← hTeq, hT, hC, hB]
-    · have := sum_divisors_two_pow k
+    · have := z5 k
       have := Finset.sum_le_sum_of_subset (f := fun d => d) hv
       omega
   · -- primitive: every proper divisor is non-abundant
     intro d hd hw
     have hab := hw.1
-    rcases dvd_cases k p q d hk hp hq hd with h | h | h
+    rcases z9 k p q d hk hp hq hd with h | h | h
     · have hk' : k - 1 + 2 = k + 1 := by omega
-      have hnot := not_abundant_two_pow_mul_mul (k - 1) p q hp hq hp2 hq2 hpq
+      have hnot := z3 (k - 1) p q hp hq hp2 hq2 hpq
         (by rw [hk', ← hM]; omega) (by rw [hk', ← hM]; omega)
       exact hnot (Nat.Abundant.of_dvd hab h
         (Nat.mul_ne_zero (Nat.mul_ne_zero (by positivity) hp.ne_zero) hq.ne_zero))
-    · have hnot := not_abundant_two_pow_mul_prime k q hq hq2 (by rw [← hM]; omega)
+    · have hnot := z1 k q hq hq2 (by rw [← hM]; omega)
       exact hnot (Nat.Abundant.of_dvd hab h (Nat.mul_ne_zero (by positivity) hq.ne_zero))
-    · have hnot := not_abundant_two_pow_mul_prime k p hp hp2 (by rw [← hM]; omega)
+    · have hnot := z1 k p hp hp2 (by rw [← hM]; omega)
       exact hnot (Nat.Abundant.of_dvd hab h (Nat.mul_ne_zero (by positivity) hp.ne_zero))
 
--- From the gap hypothesis: every large Y has a prime r with Y < r and 100 (r - Y)^2 < Y.
-lemma next_prime_close
+-- From the z11 hypothesis: every large Y has a prime r with Y < r and 100 (r - Y)^2 < Y.
+lemma z6
     (h : ∀ᶠ n in Filter.atTop, (primeGap n : ℝ) < √ ((Nat.nth Nat.Prime n : ℕ) : ℝ) / 10) :
     ∃ N1 : ℕ, ∀ Y : ℕ, N1 ≤ Y → ∃ r, r.Prime ∧ Y < r ∧ 100 * (r - Y) ^ 2 < Y := by
   obtain ⟨N0, hN0⟩ := Filter.eventually_atTop.mp h
@@ -212,10 +212,10 @@ lemma next_prime_close
     _ ≤ (10 * primeGap n) ^ 2 := by gcongr
     _ < Y := lt_of_lt_of_le bound (by omega)
 
-theorem gap_imp_infinite
+theorem z7
     (h : ∀ᶠ n in Filter.atTop, (primeGap n : ℝ) < √ ((Nat.nth Nat.Prime n : ℕ) : ℝ) / 10) :
     Set.Infinite Erdos470.PrimitiveWeird := by
-  obtain ⟨N1, hN1⟩ := next_prime_close h
+  obtain ⟨N1, hN1⟩ := z6 h
   apply Set.infinite_of_not_bddAbove
   rintro ⟨B, hB⟩
   set j := B + N1 + 3 with hj
@@ -241,7 +241,7 @@ theorem gap_imp_infinite
   have hsize : a * (a + b) < 4 * L ^ 2 := by
     calc a * (a + b) ≤ L * (2 * L) := Nat.mul_le_mul (by omega) (by omega)
       _ < 4 * L ^ 2 := by nlinarith
-  have hpw := melfi (2 * j) a b r q (by rw [hX]; omega) (by rw [hX]; omega)
+  have hpw := z10 (2 * j) a b r q (by rw [hX]; omega) (by rw [hX]; omega)
     hab (hX.symm ▸ hsize) hr hq
   have hle := hB hpw
   have hbig : 2 ^ (2 * j) ≤ 2 ^ (2 * j) * r * q :=
@@ -252,4 +252,4 @@ theorem gap_imp_infinite
 end OMAMelfiGap
 
 theorem OMA.solution : type_of% @Erdos470.erdos_470.variants.prime_gap_imp_inf_prim_weird :=
-  OMAMelfiGap.gap_imp_infinite
+  OMAMelfiGap.z7

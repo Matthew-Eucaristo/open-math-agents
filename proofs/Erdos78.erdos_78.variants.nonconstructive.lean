@@ -25,14 +25,14 @@ namespace Erdos78NonconstructiveProof
 
 open SimpleGraph
 
-private def copy_comap {α β γ : Type*} {G : SimpleGraph α} {H : SimpleGraph γ}
+def z13 {α β γ : Type*} {G : SimpleGraph α} {H : SimpleGraph γ}
     (e : β ↪ γ) (f : Copy G (H.comap e)) : Copy G H where
   toHom :=
     { toFun := fun x => e (f x)
       map_rel' := fun h => f.toHom.map_rel' h }
   injective' := e.injective.comp f.injective
 
-private def copy_comap_compl {α β γ : Type*} {G : SimpleGraph α} {H : SimpleGraph γ}
+def z7 {α β γ : Type*} {G : SimpleGraph α} {H : SimpleGraph γ}
     (e : β ↪ γ) (f : Copy G (H.comap e)ᶜ) : Copy G Hᶜ where
   toHom :=
     { toFun := fun x => e (f x)
@@ -42,7 +42,7 @@ private def copy_comap_compl {α β γ : Type*} {G : SimpleGraph α} {H : Simple
         exact ⟨fun heq => h'.1 (e.injective heq), h'.2⟩ }
   injective' := e.injective.comp f.injective
 
-private def extend_complete_copy {V : Type*} {C : SimpleGraph V} {k : ℕ}
+def z3 {V : Type*} {C : SimpleGraph V} {k : ℕ}
     (v₀ : V) (S : Finset V) (hS : ∀ v ∈ S, v ≠ v₀ ∧ C.Adj v₀ v)
     (f : Copy (completeGraph (Fin k)) (C.comap (Function.Embedding.subtype (· ∈ S)))) :
     Copy (completeGraph (Fin (k + 1))) C where
@@ -87,7 +87,7 @@ private def extend_complete_copy {V : Type*} {C : SimpleGraph V} {k : ℕ}
       · apply Fin.ext
         omega
 
-private lemma ramsey_exists_aux : ∀ s k l : ℕ, k + l = s →
+lemma z5 : ∀ s k l : ℕ, k + l = s →
     ∃ N : ℕ, ∀ (V : Type) [Fintype V], N ≤ Fintype.card V →
       ∀ C : SimpleGraph V,
         (completeGraph (Fin k)).IsContained C ∨ (completeGraph (Fin l)).IsContained Cᶜ := by
@@ -138,20 +138,20 @@ private lemma ramsey_exists_aux : ∀ s k l : ℕ, k + l = s →
           rcases hN₁ {v : V // v ∈ S₁} hcard1 (C.comap e₁) with hf | hf
           · rcases (hf : Nonempty _) with ⟨f⟩
             left
-            refine ⟨extend_complete_copy v₀ S₁ ?_ f⟩
+            refine ⟨z3 v₀ S₁ ?_ f⟩
             intro v hv
             simp only [S₁, Finset.mem_filter, Finset.mem_univ, true_and] at hv
             exact ⟨hv.1, hv.2⟩
           · rcases (hf : Nonempty _) with ⟨f⟩
             right
-            exact ⟨copy_comap_compl e₁ f⟩
+            exact ⟨z7 e₁ f⟩
         · let e₂ : {v : V // v ∈ S₂} ↪ V := Function.Embedding.subtype (· ∈ S₂)
           have hcard2 : N₂ ≤ Fintype.card {v : V // v ∈ S₂} := by
             simpa [Fintype.card_coe] using h2
           rcases hN₂ {v : V // v ∈ S₂} hcard2 (C.comap e₂) with hf | hf
           · rcases (hf : Nonempty _) with ⟨f⟩
             left
-            exact ⟨copy_comap e₂ f⟩
+            exact ⟨z13 e₂ f⟩
           · rcases (hf : Nonempty _) with ⟨f⟩
             right
             have hcompl_eq : (C.comap e₂)ᶜ = Cᶜ.comap e₂ := by
@@ -159,12 +159,12 @@ private lemma ramsey_exists_aux : ∀ s k l : ℕ, k + l = s →
               simp only [SimpleGraph.compl_adj, SimpleGraph.comap_adj, e₂,
                 Function.Embedding.coe_subtype, ne_eq, Subtype.ext_iff]
             rw [hcompl_eq] at f
-            refine ⟨extend_complete_copy v₀ S₂ ?_ f⟩
+            refine ⟨z3 v₀ S₂ ?_ f⟩
             intro v hv
             simp only [S₂, Finset.mem_filter, Finset.mem_univ, true_and] at hv
             exact ⟨hv.1, by rw [SimpleGraph.compl_adj]; exact ⟨hv.1.symm, hv.2⟩⟩
 
-private lemma diagonalRamsey_gt_of_counterexample {n k : ℕ}
+lemma z0 {n k : ℕ}
     (C : SimpleGraph (Fin n))
     (h1 : ¬ (completeGraph (Fin k)).IsContained C)
     (h2 : ¬ (completeGraph (Fin k)).IsContained Cᶜ) :
@@ -173,7 +173,7 @@ private lemma diagonalRamsey_gt_of_counterexample {n k : ℕ}
     { m : ℕ | ∀ (G : SimpleGraph (Fin m)),
       (completeGraph (Fin k)).IsContained G ∨ (completeGraph (Fin k)).IsContained Gᶜ }
   have hne : S.Nonempty := by
-    obtain ⟨N, hN⟩ := ramsey_exists_aux (k + k) k k rfl
+    obtain ⟨N, hN⟩ := z5 (k + k) k k rfl
     exact ⟨N, fun G => hN (Fin N) (by simp) G⟩
   have hmem : SimpleGraph.diagonalRamsey k ∈ S := Nat.sInf_mem hne
   by_contra hle
@@ -181,13 +181,13 @@ private lemma diagonalRamsey_gt_of_counterexample {n k : ℕ}
   let e : Fin (SimpleGraph.diagonalRamsey k) ↪ Fin n := Fin.castLEEmb hle
   rcases hmem (C.comap e) with hf | hf
   · rcases (hf : Nonempty _) with ⟨f⟩
-    exact h1 ⟨copy_comap e f⟩
+    exact h1 ⟨z13 e f⟩
   · rcases (hf : Nonempty _) with ⟨f⟩
-    exact h2 ⟨copy_comap_compl e f⟩
+    exact h2 ⟨z7 e f⟩
 
-private abbrev Pair (n : ℕ) := { p : Fin n × Fin n // p.1 < p.2 }
+abbrev z17 (n : ℕ) := { p : Fin n × Fin n // p.1 < p.2 }
 
-private def toGraph {n : ℕ} (c : Pair n → Bool) : SimpleGraph (Fin n) where
+def z15 {n : ℕ} (c : z17 n → Bool) : SimpleGraph (Fin n) where
   Adj u v :=
     if h : u < v then c ⟨(u, v), h⟩ = true
     else if h' : v < u then c ⟨(v, u), h'⟩ = true
@@ -206,33 +206,33 @@ private def toGraph {n : ℕ} (c : Pair n → Bool) : SimpleGraph (Fin n) where
     intro u
     simp⟩
 
-private lemma toGraph_adj_of_lt {n : ℕ} (c : Pair n → Bool) {u v : Fin n} (h : u < v) :
-    (toGraph c).Adj u v ↔ c ⟨(u, v), h⟩ = true := by
-  simp [toGraph, h]
+lemma z6 {n : ℕ} (c : z17 n → Bool) {u v : Fin n} (h : u < v) :
+    (z15 c).Adj u v ↔ c ⟨(u, v), h⟩ = true := by
+  simp [z15, h]
 
-private lemma toGraph_compl_adj_of_lt {n : ℕ} (c : Pair n → Bool) {u v : Fin n} (h : u < v) :
-    (toGraph c)ᶜ.Adj u v ↔ c ⟨(u, v), h⟩ = false := by
-  simp [SimpleGraph.compl_adj, ne_of_lt h, toGraph, h]
+lemma z2 {n : ℕ} (c : z17 n → Bool) {u v : Fin n} (h : u < v) :
+    (z15 c)ᶜ.Adj u v ↔ c ⟨(u, v), h⟩ = false := by
+  simp [SimpleGraph.compl_adj, ne_of_lt h, z15, h]
 
-private def pairsIn {n : ℕ} (s : Finset (Fin n)) : Finset (Pair n) :=
+def z16 {n : ℕ} (s : Finset (Fin n)) : Finset (z17 n) :=
   Finset.univ.filter (fun p => p.1.1 ∈ s ∧ p.1.2 ∈ s)
 
-private lemma pairsIn_card {n : ℕ} (s : Finset (Fin n)) :
-    (pairsIn s).card = s.card * (s.card - 1) / 2 := by
+lemma z11 {n : ℕ} (s : Finset (Fin n)) :
+    (z16 s).card = s.card * (s.card - 1) / 2 := by
   let L : Finset (Fin n × Fin n) := (s ×ˢ s).filter (fun p => p.1 < p.2)
   let G : Finset (Fin n × Fin n) := (s ×ˢ s).filter (fun p => p.2 < p.1)
   let D : Finset (Fin n × Fin n) := (s ×ˢ s).filter (fun p => p.1 = p.2)
-  have hPL : (pairsIn s).card = L.card := by
+  have hPL : (z16 s).card = L.card := by
     refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
     · intro p hp
-      simp only [pairsIn, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+      simp only [z16, Finset.mem_filter, Finset.mem_univ, true_and] at hp
       simp only [L, Finset.mem_filter, Finset.mem_product]
       exact ⟨hp, p.2⟩
     · intro p₁ _ p₂ _ h
       exact Subtype.ext h
     · intro q hq
       simp only [L, Finset.mem_filter, Finset.mem_product] at hq
-      exact ⟨⟨q, hq.2⟩, by simp [pairsIn, hq.1], rfl⟩
+      exact ⟨⟨q, hq.2⟩, by simp [z16, hq.1], rfl⟩
   have hLG : L.card = G.card := by
     refine Finset.card_bij (fun p _ => (p.2, p.1)) ?_ ?_ ?_
     · intro p hp
@@ -278,7 +278,7 @@ private lemma pairsIn_card {n : ℕ} (s : Finset (Fin n)) :
       · exact Or.inl (Or.inl ⟨h, hlt⟩)
       · exact Or.inr ⟨h, heq⟩
       · exact Or.inl (Or.inr ⟨h, hgt⟩)
-  have htotal : 2 * (pairsIn s).card + s.card = s.card * s.card := by
+  have htotal : 2 * (z16 s).card + s.card = s.card * s.card := by
     have hc : ((L ∪ G) ∪ D).card = (s ×ˢ s).card := congrArg Finset.card hunion
     rw [Finset.card_union_of_disjoint hdisj2, Finset.card_union_of_disjoint hdisj1,
       Finset.card_product, ← hLG, ← hPL, hDs] at hc
@@ -291,90 +291,90 @@ private lemma pairsIn_card {n : ℕ} (s : Finset (Fin n)) :
     rw [hk] at htotal
     have hmul : (m + 1) * (m + 1) = (m + 1) * m + (m + 1) := by ring
     rw [hmul] at htotal
-    have h2 : 2 * (pairsIn s).card = (m + 1) * m := by omega
+    have h2 : 2 * (z16 s).card = (m + 1) * m := by omega
     simp only [Nat.add_sub_cancel]
     omega
 
-private def monoGraphs {n : ℕ} (s : Finset (Fin n)) (b : Bool) : Finset (Pair n → Bool) :=
-  Finset.univ.filter (fun c => ∀ p ∈ pairsIn s, c p = b)
+def z14 {n : ℕ} (s : Finset (Fin n)) (b : Bool) : Finset (z17 n → Bool) :=
+  Finset.univ.filter (fun c => ∀ p ∈ z16 s, c p = b)
 
-private lemma monoGraphs_card_mul {n : ℕ} (s : Finset (Fin n)) (b : Bool) :
-    (monoGraphs s b).card * 2 ^ (pairsIn s).card ≤ 2 ^ Fintype.card (Pair n) := by
-  let res : (Pair n → Bool) → ({p : Pair n // p ∉ pairsIn s} → Bool) :=
+lemma z4 {n : ℕ} (s : Finset (Fin n)) (b : Bool) :
+    (z14 s b).card * 2 ^ (z16 s).card ≤ 2 ^ Fintype.card (z17 n) := by
+  let res : (z17 n → Bool) → ({p : z17 n // p ∉ z16 s} → Bool) :=
     fun c p => c p.1
-  have hinj : Set.InjOn res (monoGraphs s b) := by
+  have hinj : Set.InjOn res (z14 s b) := by
     intro c₁ hc₁ c₂ hc₂ heq
-    simp only [Finset.mem_coe, monoGraphs, Finset.mem_filter, Finset.mem_univ, true_and] at hc₁ hc₂
+    simp only [Finset.mem_coe, z14, Finset.mem_filter, Finset.mem_univ, true_and] at hc₁ hc₂
     funext p
-    by_cases hp : p ∈ pairsIn s
+    by_cases hp : p ∈ z16 s
     · rw [hc₁ p hp, hc₂ p hp]
     · exact congrFun heq ⟨p, hp⟩
-  have hle : (monoGraphs s b).card ≤ Fintype.card ({p : Pair n // p ∉ pairsIn s} → Bool) := by
+  have hle : (z14 s b).card ≤ Fintype.card ({p : z17 n // p ∉ z16 s} → Bool) := by
     have h := Finset.card_le_card_of_injOn res (fun _ _ => Finset.mem_univ _) hinj
     simpa [Finset.card_univ] using h
   rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_subtype_compl, Fintype.card_coe] at hle
-  have hsub : (pairsIn s).card ≤ Fintype.card (Pair n) := Finset.card_le_univ (pairsIn s)
-  have hmul := Nat.mul_le_mul_right (2 ^ (pairsIn s).card) hle
+  have hsub : (z16 s).card ≤ Fintype.card (z17 n) := Finset.card_le_univ (z16 s)
+  have hmul := Nat.mul_le_mul_right (2 ^ (z16 s).card) hle
   rwa [← pow_add, Nat.sub_add_cancel hsub] at hmul
 
-private lemma exists_ramsey_counterexample {n k : ℕ}
+lemma z1 {n k : ℕ}
     (hlt : 2 * n.choose k < 2 ^ (k * (k - 1) / 2)) :
     ∃ C : SimpleGraph (Fin n),
       ¬ (completeGraph (Fin k)).IsContained C ∧ ¬ (completeGraph (Fin k)).IsContained Cᶜ := by
-  let Bad : Finset (Pair n → Bool) :=
+  let Bad : Finset (z17 n → Bool) :=
     ((Finset.univ : Finset (Fin n)).powersetCard k).biUnion
-      (fun s => monoGraphs s true ∪ monoGraphs s false)
+      (fun s => z14 s true ∪ z14 s false)
   have hbad_mul : Bad.card * 2 ^ (k * (k - 1) / 2) ≤
-      (2 * n.choose k) * 2 ^ Fintype.card (Pair n) := by
+      (2 * n.choose k) * 2 ^ Fintype.card (z17 n) := by
     have h1 : Bad.card ≤
         ∑ s ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
-          (monoGraphs s true ∪ monoGraphs s false).card :=
+          (z14 s true ∪ z14 s false).card :=
       Finset.card_biUnion_le
     calc Bad.card * 2 ^ (k * (k - 1) / 2)
         ≤ (∑ s ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
-            (monoGraphs s true ∪ monoGraphs s false).card) * 2 ^ (k * (k - 1) / 2) :=
+            (z14 s true ∪ z14 s false).card) * 2 ^ (k * (k - 1) / 2) :=
           Nat.mul_le_mul_right _ h1
       _ = ∑ s ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
-            (monoGraphs s true ∪ monoGraphs s false).card * 2 ^ (k * (k - 1) / 2) :=
+            (z14 s true ∪ z14 s false).card * 2 ^ (k * (k - 1) / 2) :=
           Finset.sum_mul _ _ _
       _ ≤ ∑ _s ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
-            (2 * 2 ^ Fintype.card (Pair n)) := by
+            (2 * 2 ^ Fintype.card (z17 n)) := by
           refine Finset.sum_le_sum fun s hs => ?_
           have hscard : s.card = k := (Finset.mem_powersetCard.mp hs).2
-          have hpcard : (pairsIn s).card = k * (k - 1) / 2 := by
-            rw [pairsIn_card, hscard]
+          have hpcard : (z16 s).card = k * (k - 1) / 2 := by
+            rw [z11, hscard]
           rw [← hpcard]
-          have hu := Finset.card_union_le (monoGraphs s true) (monoGraphs s false)
-          calc (monoGraphs s true ∪ monoGraphs s false).card * 2 ^ (pairsIn s).card
-              ≤ ((monoGraphs s true).card + (monoGraphs s false).card) * 2 ^ (pairsIn s).card :=
+          have hu := Finset.card_union_le (z14 s true) (z14 s false)
+          calc (z14 s true ∪ z14 s false).card * 2 ^ (z16 s).card
+              ≤ ((z14 s true).card + (z14 s false).card) * 2 ^ (z16 s).card :=
                 Nat.mul_le_mul_right _ hu
-            _ = (monoGraphs s true).card * 2 ^ (pairsIn s).card +
-                (monoGraphs s false).card * 2 ^ (pairsIn s).card :=
+            _ = (z14 s true).card * 2 ^ (z16 s).card +
+                (z14 s false).card * 2 ^ (z16 s).card :=
                 Nat.add_mul _ _ _
-            _ ≤ 2 ^ Fintype.card (Pair n) + 2 ^ Fintype.card (Pair n) :=
-                Nat.add_le_add (monoGraphs_card_mul s true) (monoGraphs_card_mul s false)
-            _ = 2 * 2 ^ Fintype.card (Pair n) := by ring
+            _ ≤ 2 ^ Fintype.card (z17 n) + 2 ^ Fintype.card (z17 n) :=
+                Nat.add_le_add (z4 s true) (z4 s false)
+            _ = 2 * 2 ^ Fintype.card (z17 n) := by ring
       _ = ((Finset.univ : Finset (Fin n)).powersetCard k).card *
-            (2 * 2 ^ Fintype.card (Pair n)) := by
+            (2 * 2 ^ Fintype.card (z17 n)) := by
           rw [Finset.sum_const, smul_eq_mul]
-      _ = (2 * n.choose k) * 2 ^ Fintype.card (Pair n) := by
+      _ = (2 * n.choose k) * 2 ^ Fintype.card (z17 n) := by
           rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
           ring
   have hbad_lt_mul : Bad.card * 2 ^ (k * (k - 1) / 2) <
-      2 ^ (k * (k - 1) / 2) * 2 ^ Fintype.card (Pair n) :=
+      2 ^ (k * (k - 1) / 2) * 2 ^ Fintype.card (z17 n) :=
     lt_of_le_of_lt hbad_mul (Nat.mul_lt_mul_of_pos_right hlt (by positivity))
-  have hbad_lt : Bad.card < (Finset.univ : Finset (Pair n → Bool)).card := by
-    have hlt' : Bad.card < 2 ^ Fintype.card (Pair n) := by
+  have hbad_lt : Bad.card < (Finset.univ : Finset (z17 n → Bool)).card := by
+    have hlt' : Bad.card < 2 ^ Fintype.card (z17 n) := by
       rw [mul_comm (2 ^ (k * (k - 1) / 2))] at hbad_lt_mul
       exact Nat.lt_of_mul_lt_mul_right hbad_lt_mul
     simpa [Finset.card_univ, Fintype.card_fun, Fintype.card_bool] using hlt'
-  have hex : ∃ c : Pair n → Bool, c ∉ Bad := by
+  have hex : ∃ c : z17 n → Bool, c ∉ Bad := by
     by_contra hall
     push Not at hall
-    have hsub : (Finset.univ : Finset (Pair n → Bool)) ⊆ Bad := fun c _ => hall c
+    have hsub : (Finset.univ : Finset (z17 n → Bool)) ⊆ Bad := fun c _ => hall c
     exact not_le_of_gt hbad_lt (Finset.card_le_card hsub)
   obtain ⟨c, hc⟩ := hex
-  refine ⟨toGraph c, ?_, ?_⟩
+  refine ⟨z15 c, ?_, ?_⟩
   · intro hf
     rcases (hf : Nonempty _) with ⟨f⟩
     let s : Finset (Fin n) := Finset.univ.image f
@@ -384,20 +384,20 @@ private lemma exists_ramsey_counterexample {n k : ℕ}
         Finset.card_univ, Fintype.card_fin]
     have hs_mem : s ∈ (Finset.univ : Finset (Fin n)).powersetCard k :=
       Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hscard⟩
-    have hc_mono : c ∈ monoGraphs s true := by
-      simp only [monoGraphs, Finset.mem_filter, Finset.mem_univ, true_and]
+    have hc_mono : c ∈ z14 s true := by
+      simp only [z14, Finset.mem_filter, Finset.mem_univ, true_and]
       intro p hp
-      simp only [pairsIn, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+      simp only [z16, Finset.mem_filter, Finset.mem_univ, true_and] at hp
       obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hp.1
       obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hp.2
       have hij : i ≠ j := by
         intro h
         subst h
         exact ne_of_lt p.2 (hi.symm.trans hj)
-      have hadj : (toGraph c).Adj p.1.1 p.1.2 := by
+      have hadj : (z15 c).Adj p.1.1 p.1.2 := by
         rw [← hi, ← hj]
         exact f.toHom.map_rel' hij
-      exact (toGraph_adj_of_lt c p.2).mp hadj
+      exact (z6 c p.2).mp hadj
     exact hc (Finset.mem_biUnion.mpr ⟨s, hs_mem, Finset.mem_union_left _ hc_mono⟩)
   · intro hf
     rcases (hf : Nonempty _) with ⟨f⟩
@@ -408,29 +408,29 @@ private lemma exists_ramsey_counterexample {n k : ℕ}
         Finset.card_univ, Fintype.card_fin]
     have hs_mem : s ∈ (Finset.univ : Finset (Fin n)).powersetCard k :=
       Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hscard⟩
-    have hc_mono : c ∈ monoGraphs s false := by
-      simp only [monoGraphs, Finset.mem_filter, Finset.mem_univ, true_and]
+    have hc_mono : c ∈ z14 s false := by
+      simp only [z14, Finset.mem_filter, Finset.mem_univ, true_and]
       intro p hp
-      simp only [pairsIn, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+      simp only [z16, Finset.mem_filter, Finset.mem_univ, true_and] at hp
       obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hp.1
       obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hp.2
       have hij : i ≠ j := by
         intro h
         subst h
         exact ne_of_lt p.2 (hi.symm.trans hj)
-      have hadj : (toGraph c)ᶜ.Adj p.1.1 p.1.2 := by
+      have hadj : (z15 c)ᶜ.Adj p.1.1 p.1.2 := by
         rw [← hi, ← hj]
         exact f.toHom.map_rel' hij
-      exact (toGraph_compl_adj_of_lt c p.2).mp hadj
+      exact (z2 c p.2).mp hadj
     exact hc (Finset.mem_biUnion.mpr ⟨s, hs_mem, Finset.mem_union_right _ hc_mono⟩)
 
-private lemma choose_le_pow (n k : ℕ) : n.choose k ≤ n ^ k := by
+lemma z10 (n k : ℕ) : n.choose k ≤ n ^ k := by
   calc n.choose k
       ≤ k.factorial * n.choose k := Nat.le_mul_of_pos_left _ (Nat.factorial_pos k)
     _ = n.descFactorial k := (Nat.descFactorial_eq_factorial_mul_choose n k).symm
     _ ≤ n ^ k := Nat.descFactorial_le_pow n k
 
-private lemma exp_ineq_nat {k : ℕ} (hk : 9 ≤ k) :
+lemma z12 {k : ℕ} (hk : 9 ≤ k) :
     2 * (2 ^ (k / 3)).choose k < 2 ^ (k * (k - 1) / 2) := by
   have hexp : 1 + (k / 3) * k < k * (k - 1) / 2 := by
     have h3 : 3 * (k / 3) ≤ k := Nat.mul_div_le k 3
@@ -447,11 +447,11 @@ private lemma exp_ineq_nat {k : ℕ} (hk : 9 ≤ k) :
       nlinarith
     omega
   calc 2 * (2 ^ (k / 3)).choose k
-      ≤ 2 * (2 ^ (k / 3)) ^ k := Nat.mul_le_mul_left 2 (choose_le_pow _ _)
+      ≤ 2 * (2 ^ (k / 3)) ^ k := Nat.mul_le_mul_left 2 (z10 _ _)
     _ = 2 ^ (1 + (k / 3) * k) := by rw [← pow_mul, pow_add, pow_one]
     _ < 2 ^ (k * (k - 1) / 2) := Nat.pow_lt_pow_right (by norm_num) hexp
 
-private lemma pow_216_lt_250 : ∀ q : ℕ, 3 ≤ q → (216 : ℝ) ^ q * 36 < (250 : ℝ) ^ q * 25 := by
+lemma z9 : ∀ q : ℕ, 3 ≤ q → (216 : ℝ) ^ q * 36 < (250 : ℝ) ^ q * 25 := by
   intro q hq
   induction q, hq using Nat.le_induction with
   | base => norm_num
@@ -460,7 +460,7 @@ private lemma pow_216_lt_250 : ∀ q : ℕ, 3 ≤ q → (216 : ℝ) ^ q * 36 < (
     have hpos : (0 : ℝ) < 216 ^ m := by positivity
     nlinarith
 
-private lemma base_bound_real {k : ℕ} (hk : 9 ≤ k) :
+lemma z8 {k : ℕ} (hk : 9 ≤ k) :
     ((6 : ℝ) / 5) ^ k < ((2 ^ (k / 3) : ℕ) : ℝ) := by
   let q : ℕ := k / 3
   let r : ℕ := k % 3
@@ -479,7 +479,7 @@ private lemma base_bound_real {k : ℕ} (hk : 9 ≤ k) :
     have hnn : (0 : ℝ) ≤ ((216 : ℝ) / 125) ^ q := by positivity
     nlinarith
   have h2 : ((216 : ℝ) / 125) ^ q * ((36 : ℝ) / 25) < (2 : ℝ) ^ q := by
-    have hlt := pow_216_lt_250 q hq
+    have hlt := z9 q hq
     have hden : (0 : ℝ) < (125 : ℝ) ^ q * 25 := by positivity
     rw [div_pow, div_mul_div_comm]
     rw [div_lt_iff₀ hden]
@@ -499,10 +499,10 @@ end Erdos78NonconstructiveProof
 theorem OMA.solution : type_of% @Erdos78.erdos_78.variants.nonconstructive := by
   refine ⟨(6 : ℝ) / 5, by norm_num, Filter.eventually_atTop.mpr ⟨9, fun k hk => ?_⟩⟩
   obtain ⟨C, hC1, hC2⟩ :=
-    Erdos78NonconstructiveProof.exists_ramsey_counterexample
-      (Erdos78NonconstructiveProof.exp_ineq_nat hk)
+    Erdos78NonconstructiveProof.z1
+      (Erdos78NonconstructiveProof.z12 hk)
   have hgt : 2 ^ (k / 3) < SimpleGraph.diagonalRamsey k :=
-    Erdos78NonconstructiveProof.diagonalRamsey_gt_of_counterexample C hC1 hC2
+    Erdos78NonconstructiveProof.z0 C hC1 hC2
   have hgt_real : ((2 ^ (k / 3) : ℕ) : ℝ) < (SimpleGraph.diagonalRamsey k : ℝ) :=
     Nat.cast_lt.mpr hgt
-  exact lt_trans (Erdos78NonconstructiveProof.base_bound_real hk) hgt_real
+  exact lt_trans (Erdos78NonconstructiveProof.z8 hk) hgt_real
