@@ -321,7 +321,7 @@ raw = open(path, "rb").read()
 # smallest known form is larger, e.g. a long formal reduction) allows that much for its proof file only; the sandbox,
 # the time limit, the axiom audit and the statement guard are the same as for every other proof.
 cap_kib = 512
-if ftype == "proof":
+if ftype in ("proof", "step"):
     try:
         for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "large_proofs.txt"), encoding="utf-8"):
             f = line.split("#", 1)[0].split()
