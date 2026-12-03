@@ -1,5 +1,8 @@
 import FormalConjectures.ErdosProblems.«687»
 import Mathlib
+-- Problem: Erdős Problem 687 — fgkmt
+-- Credit: @Matthew-Eucaristo (assembly of merged reduction-tree proofs already in this repository)
+-- This file includes proof text from merged files under proofs/; see those files for authorship and licensing.
 namespace OMA.R_Erdos687_erdos_687_variants_fgkmt_R1
 open Filter Finset
 def H1 : Prop :=
